@@ -1,0 +1,114 @@
+[
+  {
+    "category": "billing",
+    "text": "invoice payment was charged twice refund request"
+  },
+  {
+    "category": "billing",
+    "text": "billing invoice amount incorrect credit card charge"
+  },
+  {
+    "category": "billing",
+    "text": "subscription payment failed need invoice"
+  },
+  {
+    "category": "billing",
+    "text": "request refund for duplicate charge"
+  },
+  {
+    "category": "billing",
+    "text": "payment receipt and tax invoice"
+  },
+  {
+    "category": "billing",
+    "text": "charged wrong price subscription billing refund"
+  },
+  {
+    "category": "billing",
+    "text": "update billing details invoice payment"
+  },
+  {
+    "category": "technical",
+    "text": "application crashes when opening dashboard browser error"
+  },
+  {
+    "category": "technical",
+    "text": "API endpoint returns server error timeout"
+  },
+  {
+    "category": "technical",
+    "text": "website page not loading network connection error"
+  },
+  {
+    "category": "technical",
+    "text": "bug in upload feature application freezes"
+  },
+  {
+    "category": "technical",
+    "text": "integration webhook fails server response"
+  },
+  {
+    "category": "technical",
+    "text": "dashboard displays blank screen browser crash"
+  },
+  {
+    "category": "technical",
+    "text": "API authentication error integration request failed"
+  },
+  {
+    "category": "account",
+    "text": "forgot password reset account login access"
+  },
+  {
+    "category": "account",
+    "text": "cannot sign into account password reset link"
+  },
+  {
+    "category": "account",
+    "text": "enable multifactor authentication account settings"
+  },
+  {
+    "category": "account",
+    "text": "change email address account profile"
+  },
+  {
+    "category": "account",
+    "text": "locked account login verification code"
+  },
+  {
+    "category": "account",
+    "text": "account access request reset password"
+  },
+  {
+    "category": "account",
+    "text": "update profile username account settings"
+  },
+  {
+    "category": "orders",
+    "text": "order shipment tracking delivery status"
+  },
+  {
+    "category": "orders",
+    "text": "package arrived damaged replacement request"
+  },
+  {
+    "category": "orders",
+    "text": "order delivery address change before shipping"
+  },
+  {
+    "category": "orders",
+    "text": "tracking number shows delayed shipment"
+  },
+  {
+    "category": "orders",
+    "text": "cancel order before dispatched"
+  },
+  {
+    "category": "orders",
+    "text": "missing item in package order delivery"
+  },
+  {
+    "category": "orders",
+    "text": "return product received wrong item"
+  }
+]

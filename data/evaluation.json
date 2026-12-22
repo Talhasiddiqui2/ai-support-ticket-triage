@@ -1,0 +1,50 @@
+[
+  {
+    "category": "billing",
+    "text": "duplicate payment charge requesting refund"
+  },
+  {
+    "category": "billing",
+    "text": "where is the invoice receipt for subscription"
+  },
+  {
+    "category": "billing",
+    "text": "billing amount on card incorrect"
+  },
+  {
+    "category": "technical",
+    "text": "dashboard page loading server timeout"
+  },
+  {
+    "category": "technical",
+    "text": "application upload error integration failed"
+  },
+  {
+    "category": "technical",
+    "text": "browser crash opens blank screen"
+  },
+  {
+    "category": "account",
+    "text": "password reset for locked account"
+  },
+  {
+    "category": "account",
+    "text": "change profile email address"
+  },
+  {
+    "category": "account",
+    "text": "login verification code expired"
+  },
+  {
+    "category": "orders",
+    "text": "package shipment tracking delayed"
+  },
+  {
+    "category": "orders",
+    "text": "delivery address incorrect on order"
+  },
+  {
+    "category": "orders",
+    "text": "return wrong product received"
+  }
+]
