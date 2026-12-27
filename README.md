@@ -2,6 +2,12 @@
 
 A lightweight NLP portfolio project that classifies customer-support tickets and recommends a routing queue. It trains a real multinomial Naive Bayes model from labeled synthetic examples, runs entirely locally, and sends uncertain or unfamiliar requests to human review.
 
+## Browser dashboard
+
+[Open Ticket Desk](https://talhasiddiqui2.github.io/ai-support-ticket-triage/) — classify up to 50 fictional tickets, inspect scores, filter suggested queues, and export results as JSON. Runs offline in the browser after loading; no API keys or backend calls. The browser classifier uses the same exported Naive Bayes model as the Python service.
+
+To run locally: `python -m http.server 8080 --directory docs` and open `http://localhost:8080`. Regenerate the model after training changes with `python scripts/export_model.py`; check parity with `node --test tests/browser-classifier.test.mjs`.
+
 ## Architecture
 
 ```mermaid
@@ -80,5 +86,8 @@ See [MODEL_CARD.md](MODEL_CARD.md) for intended use and limitations.
 | `data/train.json` | 28 fictional labeled tickets |
 | `data/evaluation.json` | 12 synthetic held-out tickets |
 | `tests/test_triage.py` | Classifier and HTTP regression tests |
+| `docs/` | Static dashboard and browser classifier |
+| `scripts/export_model.py` | Export trained Python model |
+| `tests/browser-classifier.test.mjs` | Browser/Python prediction parity and batch tests |
 
 This is an AI-assisted portfolio demonstration, not a deployed client system. See [talhasiddiqui.dev](https://talhasiddiqui.dev) for more projects.

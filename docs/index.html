@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="An offline support queue classifier and review workspace.">
+  <title>Ticket Desk — Support triage</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><span class="brand-icon" aria-hidden="true">TD</span><span>Ticket Desk<small>Support operations</small></span></div>
+    <div class="toplinks"><span class="local"><span></span> Local demo</span><a href="https://github.com/Talhasiddiqui2/ai-support-ticket-triage" target="_blank" rel="noopener">Source code ↗</a></div>
+  </header>
+  <main>
+    <div class="page-head"><div><p class="eyebrow">Support workspace</p><h1>Ticket triage</h1><p class="sub">Classify incoming requests and identify tickets that need human review.</p></div><button class="secondary" id="export" disabled>Export results</button></div>
+    <div class="stats" aria-label="Batch summary">
+      <div class="stat"><span>Tickets processed</span><strong id="total">0</strong><small>Current batch</small></div>
+      <div class="stat"><span>Auto-routed</span><strong id="routed">0</strong><small id="coverage">— of total</small></div>
+      <div class="stat"><span>Needs review</span><strong id="review">0</strong><small>Low score or unfamiliar text</small></div>
+    </div>
+    <div class="workspace">
+      <section class="panel input-panel" aria-labelledby="input-heading">
+        <div class="panel-head"><h2 id="input-heading">Incoming tickets</h2><button id="sample" class="text-button">Load examples</button></div>
+        <label for="tickets">Ticket descriptions</label>
+        <p class="help" id="input-help">One ticket per line, up to 50. Use fictional support requests.</p>
+        <textarea id="tickets" aria-describedby="input-help" spellcheck="false" placeholder="Payment charged twice, please refund&#10;Dashboard shows a blank screen"></textarea>
+        <div class="input-foot"><span id="count">0 / 50 tickets</span><button id="clear" class="text-button">Clear</button></div>
+        <div id="error" role="alert" class="error" hidden></div>
+        <button class="primary" id="run">Classify tickets <span aria-hidden="true">→</span></button>
+        <p class="privacy">Processed in your browser. Ticket text is not sent to a server or saved.</p>
+      </section>
+      <section class="panel results-panel" aria-labelledby="result-heading">
+        <div class="panel-head"><h2 id="result-heading">Queue breakdown</h2><span id="batch-status" role="status">Awaiting batch</span></div>
+        <div id="queues" class="queues"></div>
+        <div class="note"><strong>Review policy</strong><p>Auto-routing requires a model score of at least 72% and known-word coverage of at least 40%. Scores are not calibrated probabilities.</p></div>
+      </section>
+    </div>
+    <section class="panel tickets-panel" aria-labelledby="list-heading">
+      <div class="panel-head"><div><h2 id="list-heading">Classification results</h2><p class="help">Select a ticket to inspect its scores and routing decision.</p></div><label class="filter-label">Queue <select id="filter"><option value="all">All queues</option><option value="human-review">Human review</option><option value="billing">Billing</option><option value="technical">Technical</option><option value="account">Account</option><option value="orders">Orders</option></select></label></div>
+      <div class="table-wrap"><table><thead><tr><th scope="col">Ticket</th><th scope="col">Suggested category</th><th scope="col">Model score</th><th scope="col">Route</th><th scope="col"><span class="sr-only">Details</span></th></tr></thead><tbody id="rows"></tbody></table></div>
+      <p class="empty" id="empty">Classify a batch to see results here.</p>
+      <div class="pagination-note" id="visible-count"></div>
+    </section>
+    <footer><span>Portfolio demo · Naive Bayes classifier · synthetic training data</span><a href="https://talhasiddiqui.dev" target="_blank" rel="noopener">Talha Siddiqui ↗</a></footer>
+  </main>
+  <dialog id="detail"><div class="panel-head"><h2 id="detail-title">Ticket details</h2><button id="close-detail" class="secondary" aria-label="Close details">Close</button></div><div id="detail-content"></div></dialog>
+  <script type="module" src="app.mjs"></script>
+</body>
+</html>
