@@ -5,7 +5,7 @@ import unittest
 from urllib.request import urlopen, Request
 from urllib.error import HTTPError
 from triage import tokenize, load_model, TicketClassifier, evaluate
-from server import make_server
+from server import make_server, MAX_BATCH_BYTES, MAX_BATCH_TICKETS
 
 class ClassifierTests(unittest.TestCase):
     def setUp(self):
@@ -75,6 +75,71 @@ class APITests(unittest.TestCase):
         with self.assertRaises(HTTPError) as err:
             urlopen(req)
         self.assertEqual(err.exception.code, 400)
+
+    def post_batch(self, payload):
+        req = Request(self.url + "/triage/batch", data=json.dumps(payload).encode(),
+                      headers={"Content-Type": "application/json"})
+        with urlopen(req) as response:
+            self.assertEqual(response.headers["Cache-Control"], "no-store")
+            return json.load(response)
+
+    def test_batch_routes_and_summary(self):
+        tickets = [{"text": "duplicate payment charge refund"},
+                   {"text": "quantum nebula telescope"},
+                   {"text": "order shipment tracking delivery"}]
+        report = self.post_batch({"tickets": tickets})
+        self.assertEqual([r["index"] for r in report["results"]], [0, 1, 2])
+        self.assertEqual([r["route"] for r in report["results"]],
+                         ["billing", "human-review", "orders"])
+        self.assertEqual(report["summary"], {"total": 3, "auto_routed": 2,
+                         "human_review": 1, "routes": {"billing": 1, "human-review": 1, "orders": 1}})
+        self.assertNotIn("duplicate payment", json.dumps(report))
+        self.assertTrue(all("text" not in result for result in report["results"]))
+
+    def test_batch_matches_single_predictions(self):
+        texts = ["dashboard browser crash server error", "quantum nebula telescope"]
+        report = self.post_batch({"tickets": [{"text": text} for text in texts]})
+        for index, text in enumerate(texts):
+            req = Request(self.url + "/triage", data=json.dumps({"text": text}).encode())
+            with urlopen(req) as response:
+                expected = json.load(response)
+            self.assertEqual(report["results"][index], {"index": index, **expected})
+
+    def test_batch_boundary_size(self):
+        report = self.post_batch({"tickets": [{"text": "invoice payment refund"}] * MAX_BATCH_TICKETS})
+        self.assertEqual(report["summary"]["total"], MAX_BATCH_TICKETS)
+        for tickets in ([], [{"text": "invoice"}] * (MAX_BATCH_TICKETS + 1), "invoice", None):
+            with self.subTest(tickets=type(tickets).__name__):
+                with self.assertRaises(HTTPError) as err:
+                    self.post_batch({"tickets": tickets})
+                self.assertEqual(err.exception.code, 400)
+                err.exception.close()
+
+    def test_batch_rejects_invalid_ticket_without_partial_results(self):
+        for invalid in ({}, {"text": ""}, {"text": "x" * 5001}, {"text": 42}, "not-an-object"):
+            with self.subTest(invalid=type(invalid).__name__):
+                with self.assertRaises(HTTPError) as err:
+                    self.post_batch({"tickets": [{"text": "invoice payment refund"}, invalid]})
+                self.assertEqual(err.exception.code, 400)
+                with err.exception as response:
+                    body = json.load(response)
+                self.assertIn("index 1", body["error"])
+                self.assertNotIn("results", body)
+
+    def test_batch_rejects_oversized_body(self):
+        req = Request(self.url + "/triage/batch", data=b" " * (MAX_BATCH_BYTES + 1))
+        with self.assertRaises(HTTPError) as err:
+            urlopen(req)
+        self.assertEqual(err.exception.code, 413)
+        err.exception.close()
+
+    def test_batch_rejects_malformed_json_and_non_objects(self):
+        for payload in (b"{", b"[]", b"null"):
+            req = Request(self.url + "/triage/batch", data=payload)
+            with self.assertRaises(HTTPError) as err:
+                urlopen(req)
+            self.assertEqual(err.exception.code, 400)
+            err.exception.close()
 
 if __name__ == "__main__":
     unittest.main()
