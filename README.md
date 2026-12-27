@@ -33,13 +33,37 @@ curl -X POST http://127.0.0.1:8000/triage \
 curl http://127.0.0.1:8000/health
 ```
 
+## Batch triage for support queues
+
+Process up to 50 English-language tickets in one local API call. The results retain input order (zero-based index) and include the same prediction fields as single-ticket triage. The summary counts tickets by recommended queue, including human review, so an operations team can plan its workload.
+
+```bash
+curl -X POST http://127.0.0.1:8000/triage/batch \
+  -H "Content-Type: application/json" \
+  -d '{"tickets":[{"text":"Duplicate payment charge refund"},{"text":"Quantum nebula telescope"},{"text":"Order shipment tracking delivery"}]}'
+```
+
+For these synthetic examples, the summary is:
+
+```json
+{
+  "total": 3,
+  "auto_routed": 2,
+  "human_review": 1,
+  "routes": {"billing": 1, "human-review": 1, "orders": 1}
+}
+```
+
+Each ticket must be an object containing non-empty `text` (up to 5,000 characters). The batch body is limited to 512,000 bytes. Invalid batches return HTTP 400 (including the zero-based index for invalid ticket entries), oversized bodies return HTTP 413, and invalid batches never return partial results. Ticket text is neither echoed nor logged; use only synthetic or approved non-confidential data. The summary recommends queues; it does not dispatch tickets or integrate with a live help desk.
+
 ## Features
 
 - Four departments: billing, technical, account and orders
 - Laplace-smoothed text classification with log-space scoring
 - Confidence and vocabulary-coverage thresholds for human review
 - Local-only API with input validation and no ticket logging
-- Separate training and evaluation fixtures; 12 automated tests
+- Batch classification with per-queue totals and human-review count
+- Separate training and evaluation fixtures; 18 automated tests
 
 ## Evaluation
 
